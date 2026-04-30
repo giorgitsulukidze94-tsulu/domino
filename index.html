@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>დომინო სკორინგი</title>
+
+<style>
+body {
+  margin:0;
+  font-family: sans-serif;
+  background: linear-gradient(135deg,#1e1e2f,#2c3e50);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+/* მთავარი კონტეინერი */
+.container {
+  display:flex;
+  width:100%;
+  height:100%;
+}
+
+/* მხარეები */
+.side {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:20px;
+}
+
+/* სათაური */
+.player {
+  text-align:center;
+  font-size:22px;
+}
+
+/* ქულა */
+.score {
+  font-size:80px;
+  text-align:center;
+  margin:20px 0;
+  transition:0.3s;
+}
+
+.green {
+  color:#00ff9d;
+}
+
+/* ღილაკები */
+.buttons {
+  display:grid;
+  grid-template-columns: repeat(2,1fr);
+  gap:15px;
+}
+
+.btn {
+  font-size:28px;
+  padding:20px;
+  border:none;
+  border-radius:20px;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* ლიქვიდ ეფექტი */
+.btn:active {
+  transform:scale(0.9);
+}
+
+/* ფერები */
+.c5 { background:#ff6b6b; }
+.c10 { background:#feca57; }
+.c15 { background:#48dbfb; }
+.c20 { background:#1dd1a1; }
+.c25 { background:#5f27cd; }
+.c30 { background:#ff9ff3; }
+.c35 { background:#00d2d3; }
+
+/* ცენტრი */
+.center {
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  gap:20px;
+}
+
+.control-btn {
+  padding:15px 25px;
+  border:none;
+  border-radius:15px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* modal */
+.modal {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-box {
+  background:#222;
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+}
+
+.modal button {
+  margin:10px;
+  padding:10px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- მარცხენა -->
+  <div class="side">
+    <div class="player">მოთამაშე 1</div>
+    <div id="score1" class="score">0</div>
+
+    <div class="buttons">
+      <button class="btn c5" onclick="add(1,5)">5</button>
+      <button class="btn c10" onclick="add(1,10)">10</button>
+      <button class="btn c15" onclick="add(1,15)">15</button>
+      <button class="btn c20" onclick="add(1,20)">20</button>
+      <button class="btn c25" onclick="add(1,25)">25</button>
+      <button class="btn c30" onclick="add(1,30)">30</button>
+      <button class="btn c35" onclick="add(1,35)">35</button>
+    </div>
+  </div>
+
+  <!-- მარჯვენა -->
+  <div class="side">
+    <div class="player">მოთამაშე 2</div>
+    <div id="score2" class="score">0</div>
+
+    <div class="buttons">
+      <button class="btn c5" onclick="add(2,5)">5</button>
+      <button class="btn c10" onclick="add(2,10)">10</button>
+      <button class="btn c15" onclick="add(2,15)">15</button>
+      <button class="btn c20" onclick="add(2,20)">20</button>
+      <button class="btn c25" onclick="add(2,25)">25</button>
+      <button class="btn c30" onclick="add(2,30)">30</button>
+      <button class="btn c35" onclick="add(2,35)">35</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- კონტროლი -->
+<div class="center">
+  <button class="control-btn" onclick="undo()">↩️ Undo</button>
+  <button class="control-btn" onclick="openModal()">🔄 ახალი თამაში</button>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <h2>ნამდვილად გსურთ ახალი თამაში?</h2>
+    <button onclick="reset()">დიახ</button>
+    <button onclick="closeModal()">არა</button>
+  </div>
+</div>
+
+<script>
+let s1 = 0;
+let s2 = 0;
+let history = [];
+
+// ქულის დამატება
+function add(player, val){
+  if(player === 1){
+    s1 += val;
+    history.push({p:1,v:val});
+  } else {
+    s2 += val;
+    history.push({p:2,v:val});
+  }
+  update();
+}
+
+// UI განახლება
+function update(){
+  let el1 = document.getElementById("score1");
+  let el2 = document.getElementById("score2");
+
+  el1.innerText = s1;
+  el2.innerText = s2;
+
+  el1.classList.toggle("green", s1 >= 255);
+  el2.classList.toggle("green", s2 >= 255);
+}
+
+// undo
+function undo(){
+  let last = history.pop();
+  if(!last) return;
+
+  if(last.p === 1) s1 -= last.v;
+  else s2 -= last.v;
+
+  update();
+}
+
+// reset
+function reset(){
+  s1 = 0;
+  s2 = 0;
+  history = [];
+  update();
+  closeModal();
+}
+
+// modal
+function openModal(){
+  document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+</script>
+
+</body>
+</html>

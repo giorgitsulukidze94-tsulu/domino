@@ -2,116 +2,441 @@
 <html lang="ka">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>დომინო</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>დომინო — ქულების ტაბლო</title>
 
 <style>
-body{
-  margin:0;
-  font-family:sans-serif;
-  background:linear-gradient(135deg,#141e30,#243b55);
-  color:white;
-  overflow:hidden;
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(80,140,220,0.6), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(40,80,180,0.7), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(60,110,200,0.4), transparent 60%),
+    linear-gradient(135deg, #1e4a8a 0%, #1a3a7a 50%, #0f2a5e 100%);
+  background-attachment: fixed;
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
 }
 
-/* GAME */
-.container{
-  display:flex;
-  height:100vh;
+/* ===== LAYOUT ===== */
+.container {
+  display: flex;
+  min-height: 100vh;
+  padding-bottom: 75px; /* room for fixed controls */
 }
 
-/* SIDE */
-.side{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  padding:10px;
+.side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
-/* PLAYER */
-.player{
-  text-align:center;
-  font-size:18px;
+.side:first-child {
+  border-right: 1px solid rgba(255,255,255,0.08);
 }
 
-.score{
-  font-size:60px;
-  text-align:center;
+/* ===== PLAYER LABEL ===== */
+.player {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  letter-spacing: 1px;
+  color: white;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  border: 1px dashed rgba(255,255,255,0.4);
+  border-radius: 12px;
+  cursor: text;
+  outline: none;
+  transition: background 0.2s, border 0.2s;
+  min-height: 20px;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
-.green{ color:#00ff9d; }
-
-/* HISTORY */
-.history{
-  height:120px;
-  overflow:hidden;
-  font-size:14px;
-  opacity:0.8;
+.player:hover {
+  background: rgba(255,255,255,0.25);
 }
 
-.history div{
-  text-align:center;
+.player:focus {
+  background: rgba(255,255,255,0.3);
+  border: 1px solid #00ff9d;
+  box-shadow: 0 0 0 3px rgba(0,255,157,0.25);
 }
 
-/* BUTTONS */
-.buttons{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
+.player::before {
+  content: '✏️ ';
+  opacity: 0.4;
+  font-size: 12px;
 }
 
-.btn{
-  font-size:24px;
-  padding:16px;
-  border:none;
-  border-radius:12px;
-  color:white;
-  cursor:pointer;
+.player:focus::before { opacity: 0; }
+
+/* ===== SCOREBOARD ===== */
+.scoreboard {
+  background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.12));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 20px;
+  padding: 12px 10px;
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,0.5),
+    0 8px 24px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
 }
 
-.btn:active{ transform:scale(0.9); }
-
-/* COLORS */
-.c5{background:#ff6b6b;}
-.c10{background:#feca57;}
-.c15{background:#48dbfb;}
-.c20{background:#1dd1a1;}
-.c25{background:#5f27cd;}
-.c30{background:#ff9ff3;}
-.c35{background:#00d2d3;}
-
-/* CONTROLS */
-.controls{
-  position:absolute;
-  bottom:10px;
-  width:100%;
-  display:flex;
-  justify-content:center;
-  gap:10px;
+.scoreboard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
 }
 
-.control-btn{
-  padding:10px 15px;
-  border:none;
-  border-radius:10px;
+.score {
+  font-size: 70px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+  line-height: 1;
 }
 
-/* MODAL */
-.modal{
-  position:fixed;
-  width:100%;
-  height:100%;
-  background:rgba(0,0,0,0.7);
-  display:none;
-  justify-content:center;
-  align-items:center;
+.score.green {
+  color: #00ff9d;
+  text-shadow:
+    0 0 20px rgba(0,255,157,0.9),
+    0 0 40px rgba(0,255,157,0.5),
+    0 4px 12px rgba(0,0,0,0.3);
+  animation: pulse 1.6s ease-in-out infinite;
 }
 
-.modal-box{
-  background:#222;
-  padding:20px;
-  border-radius:15px;
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* ===== HISTORY ===== */
+.history {
+  flex: 1;
+  min-height: 80px;
+  max-height: 280px;
+  overflow-y: auto;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 14px;
+  padding: 8px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.4) transparent;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+}
+
+.history::-webkit-scrollbar { width: 4px; }
+.history::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+.history div {
+  padding: 5px 8px;
+  margin: 3px 0;
+  background: rgba(255,255,255,0.25);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  animation: slideIn 0.3s ease;
+  color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.history-empty {
+  color: rgba(255,255,255,0.3);
+  font-style: italic;
+  padding: 20px 0;
+}
+
+/* ===== BUTTONS GRID ===== */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.btn {
+  font-size: 22px;
+  font-weight: 800;
+  padding: 18px 6px;
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 18px;
+  color: white;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow:
+    0 10px 28px rgba(0,0,0,0.25),
+    0 0 30px rgba(255,255,255,0.15),
+    inset 0 2px 2px rgba(255,255,255,0.7),
+    inset 0 -3px 6px rgba(0,0,0,0.12),
+    inset 0 0 25px rgba(255,255,255,0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 0 14px rgba(255,255,255,0.4);
+  letter-spacing: 0.5px;
+}
+
+/* Top glass SHINE — kaშkaში */
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 60%;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.7) 0%,
+    rgba(255,255,255,0.25) 50%,
+    transparent 100%);
+  border-radius: 18px 18px 50% 50% / 18px 18px 100% 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Bottom inner glow — liquid feel */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 120%,
+    rgba(255,255,255,0.45) 0%,
+    transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn > * { position: relative; z-index: 2; }
+
+.btn:hover {
+  box-shadow:
+    0 12px 32px rgba(0,0,0,0.45),
+    inset 0 1px 1px rgba(255,255,255,0.6),
+    inset 0 -2px 4px rgba(0,0,0,0.15),
+    inset 0 0 40px rgba(255,255,255,0.12);
+}
+
+.btn:active {
+  transform: scale(0.93) translateY(2px);
+  box-shadow:
+    0 4px 12px rgba(0,0,0,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.4),
+    inset 0 -1px 2px rgba(0,0,0,0.1),
+    inset 0 0 20px rgba(255,255,255,0.05);
+}
+
+/* Liquid GLASS — ნათელი, კაშკაშა ფერები */
+.c5  { background: linear-gradient(145deg, rgba(255,90,120,0.92), rgba(255,140,160,0.85)); }
+.c10 { background: linear-gradient(145deg, rgba(255,180,50,0.92), rgba(255,140,80,0.85)); }
+.c15 { background: linear-gradient(145deg, rgba(80,200,255,0.92), rgba(60,160,240,0.85)); }
+.c20 { background: linear-gradient(145deg, rgba(50,220,160,0.92), rgba(40,200,140,0.85)); }
+.c25 { background: linear-gradient(145deg, rgba(180,110,255,0.92), rgba(140,80,230,0.85)); }
+.c30 { background: linear-gradient(145deg, rgba(255,140,220,0.92), rgba(245,100,200,0.85)); }
+.c35 {
+  background: linear-gradient(145deg, rgba(40,225,225,0.92), rgba(20,200,200,0.85));
+  grid-column: span 2;
+}
+
+/* ===== CONTROLS BAR ===== */
+.controls {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid rgba(255,255,255,0.3);
+  z-index: 10;
+}
+
+.control-btn {
+  padding: 12px 22px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow:
+    0 6px 20px rgba(0,0,0,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.4),
+    inset 0 -1px 2px rgba(0,0,0,0.15);
+  transition: transform 0.12s;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.control-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+  border-radius: 14px 14px 50% 50% / 14px 14px 100% 100%;
+  pointer-events: none;
+}
+
+.control-btn:active { transform: scale(0.94); }
+
+.control-btn.undo {
+  background: linear-gradient(145deg, rgba(80,160,255,0.92), rgba(50,120,220,0.85));
+}
+
+.control-btn.reset {
+  background: linear-gradient(145deg, rgba(255,90,90,0.92), rgba(220,60,60,0.85));
+}
+
+/* ===== MODAL ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.25s;
+}
+
+.modal.active { display: flex; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box {
+  background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.12));
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  padding: 30px 28px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.4);
+  border: 1px solid rgba(255,255,255,0.4);
+  max-width: 88%;
+  animation: scaleIn 0.25s;
+  color: white;
+}
+
+@keyframes scaleIn { from { transform: scale(0.85); } to { transform: scale(1); } }
+
+.modal-box h3 {
+  margin: 0 0 22px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.modal-box button {
+  padding: 13px 32px;
+  margin: 5px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.4);
+  transition: transform 0.12s;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.modal-box button::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+  border-radius: 14px 14px 50% 50% / 14px 14px 100% 100%;
+  pointer-events: none;
+}
+
+.modal-box button:active { transform: scale(0.94); }
+
+.modal-box .yes { background: linear-gradient(145deg, rgba(255,90,90,0.95), rgba(220,60,60,0.88)); }
+.modal-box .no  { background: linear-gradient(145deg, rgba(50,200,120,0.95), rgba(30,170,100,0.88)); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 16px; left: 50%;
+  transform: translateX(-50%) translateY(-50px);
+  background: rgba(0,0,0,0.85);
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.toast.error { background: rgba(231,76,60,0.95); }
+.toast.ok    { background: rgba(39,174,96,0.95); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-height: 650px) {
+  .score { font-size: 52px; }
+  .btn { padding: 12px 6px; font-size: 18px; }
+  .history { min-height: 60px; max-height: 120px; }
+}
+
+@media (max-width: 360px) {
+  .btn { font-size: 18px; padding: 14px 4px; }
+  .score { font-size: 56px; }
+}
+
+/* ===== LANDSCAPE რეჟიმი (ჰორიზონტალური) ===== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .container { padding-bottom: 60px; }
+  .side { padding: 8px 10px; gap: 6px; }
+  .player { font-size: 14px; padding: 4px 10px; }
+  .scoreboard { padding: 6px 10px; }
+  .score { font-size: 42px; }
+  .history { min-height: 40px; max-height: 80px; font-size: 13px; }
+  .history div { padding: 2px 6px; margin: 1px 0; }
+  .btn { padding: 10px 4px; font-size: 16px; border-radius: 12px; }
+  .buttons { gap: 6px; }
+  .controls { padding: 6px; }
+  .control-btn { padding: 8px 16px; font-size: 13px; }
 }
 </style>
 </head>
@@ -120,133 +445,216 @@ body{
 
 <div class="container">
 
-<!-- LEFT -->
-<div class="side">
-  <div class="player">მოთამაშე 1</div>
-  <div id="score1" class="score">0</div>
-
-  <div id="hist1" class="history"></div>
-
-  <div class="buttons">
-    <button class="btn c5" onclick="add(1,5)">5</button>
-    <button class="btn c10" onclick="add(1,10)">10</button>
-    <button class="btn c15" onclick="add(1,15)">15</button>
-    <button class="btn c20" onclick="add(1,20)">20</button>
-    <button class="btn c25" onclick="add(1,25)">25</button>
-    <button class="btn c30" onclick="add(1,30)">30</button>
-    <button class="btn c35" onclick="add(1,35)">35</button>
+  <!-- LEFT -->
+  <div class="side">
+    <div id="name1" class="player" contenteditable="true" spellcheck="false">მოთამაშე 1</div>
+    <div class="scoreboard">
+      <div id="score1" class="score">0</div>
+    </div>
+    <div id="hist1" class="history"></div>
+    <div class="buttons">
+      <button class="btn c5"  onclick="add(1,5)">+5</button>
+      <button class="btn c10" onclick="add(1,10)">+10</button>
+      <button class="btn c15" onclick="add(1,15)">+15</button>
+      <button class="btn c20" onclick="add(1,20)">+20</button>
+      <button class="btn c25" onclick="add(1,25)">+25</button>
+      <button class="btn c30" onclick="add(1,30)">+30</button>
+      <button class="btn c35" onclick="add(1,35)">+35</button>
+    </div>
   </div>
-</div>
 
-<!-- RIGHT -->
-<div class="side">
-  <div class="player">მოთამაშე 2</div>
-  <div id="score2" class="score">0</div>
-
-  <div id="hist2" class="history"></div>
-
-  <div class="buttons">
-    <button class="btn c5" onclick="add(2,5)">5</button>
-    <button class="btn c10" onclick="add(2,10)">10</button>
-    <button class="btn c15" onclick="add(2,15)">15</button>
-    <button class="btn c20" onclick="add(2,20)">20</button>
-    <button class="btn c25" onclick="add(2,25)">25</button>
-    <button class="btn c30" onclick="add(2,30)">30</button>
-    <button class="btn c35" onclick="add(2,35)">35</button>
+  <!-- RIGHT -->
+  <div class="side">
+    <div id="name2" class="player" contenteditable="true" spellcheck="false">მოთამაშე 2</div>
+    <div class="scoreboard">
+      <div id="score2" class="score">0</div>
+    </div>
+    <div id="hist2" class="history"></div>
+    <div class="buttons">
+      <button class="btn c5"  onclick="add(2,5)">+5</button>
+      <button class="btn c10" onclick="add(2,10)">+10</button>
+      <button class="btn c15" onclick="add(2,15)">+15</button>
+      <button class="btn c20" onclick="add(2,20)">+20</button>
+      <button class="btn c25" onclick="add(2,25)">+25</button>
+      <button class="btn c30" onclick="add(2,30)">+30</button>
+      <button class="btn c35" onclick="add(2,35)">+35</button>
+    </div>
   </div>
-</div>
 
 </div>
 
 <!-- CONTROLS -->
 <div class="controls">
-  <button class="control-btn" onclick="undo()">↩ დაბრუნება</button>
-  <button class="control-btn" onclick="openModal()">🔄 თავიდან დაწყება</button>
+  <button class="control-btn undo" onclick="undo()">↩ დაბრუნება</button>
+  <button class="control-btn reset" onclick="openModal()">🔄 თავიდან</button>
 </div>
 
 <!-- MODAL -->
 <div id="modal" class="modal">
   <div class="modal-box">
     <h3>ნამდვილად გსურთ ახალი თამაშის დაწყება?</h3>
-    <button onclick="reset()">დიახ</button>
-    <button onclick="closeModal()">არა</button>
+    <button class="yes" onclick="reset()">დიახ</button>
+    <button class="no" onclick="closeModal()">არა</button>
   </div>
 </div>
 
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
 <script>
-let s1=0,s2=0;
-let history=[];
+const API_URL = "https://script.google.com/macros/s/AKfycbysKmeBMMjCWYHMO4h5ZlzP6zeaIDkDgTvquXQ61XvcoYpZWUwpmQUIfHkVnOcC1td3pA/exec";
+const WIN_SCORE = 255;
 
-const API_URL="https://script.google.com/macros/s/AKfycbysKmeBMMjCWYHMO4h5ZlzP6zeaIDkDgTvquXQ61XvcoYpZWUwpmQUIfHkVnOcC1td3pA/exec";
+let s1 = 0, s2 = 0;
+let gameHistory = [];
 
-/* ADD */
-function add(p,val){
-  if(p===1){
-    s1+=val;
-    history.push({p:1,v:val});
-    send("Player1",val,s1);
+/* ===== SESSION ID =====
+   ყოველი თამაშისა და მოწყობილობის უნიკალური ID,
+   რომ Google Sheet-ში არ აერიოს სხვა მაგიდის თამაშებს */
+function newSessionId() {
+  const rand = Math.random().toString(36).substring(2, 8);
+  return "G-" + Date.now().toString(36).toUpperCase() + "-" + rand.toUpperCase();
+}
+let sessionId = newSessionId();
+
+const score1El = document.getElementById("score1");
+const score2El = document.getElementById("score2");
+const hist1El  = document.getElementById("hist1");
+const hist2El  = document.getElementById("hist2");
+const name1El  = document.getElementById("name1");
+const name2El  = document.getElementById("name2");
+const modalEl  = document.getElementById("modal");
+const toastEl  = document.getElementById("toast");
+
+/* ===== PLAYER NAMES — შენახვა ბრაუზერში ===== */
+function loadNames() {
+  const n1 = localStorage.getItem("domino_name1");
+  const n2 = localStorage.getItem("domino_name2");
+  if (n1) name1El.innerText = n1;
+  if (n2) name2El.innerText = n2;
+}
+
+function saveName(p) {
+  const el = p === 1 ? name1El : name2El;
+  let name = el.innerText.trim();
+  if (!name) {
+    name = "მოთამაშე " + p;
+    el.innerText = name;
+  }
+  localStorage.setItem("domino_name" + p, name);
+  return name;
+}
+
+function getName(p) {
+  return (p === 1 ? name1El : name2El).innerText.trim() || ("მოთამაშე " + p);
+}
+
+[name1El, name2El].forEach((el, i) => {
+  const p = i + 1;
+  // Enter დაჭერისას დაასრულე რედაქტირება
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      el.blur();
+    }
+  });
+  el.addEventListener("blur", () => {
+    saveName(p);
+    showToast("✓ სახელი შენახულია", "ok");
+  });
+});
+
+/* ADD POINTS */
+function add(p, val) {
+  if (p === 1) {
+    s1 += val;
+    gameHistory.push({ p: 1, v: val });
+    send(getName(1), val, s1);
   } else {
-    s2+=val;
-    history.push({p:2,v:val});
-    send("Player2",val,s2);
+    s2 += val;
+    gameHistory.push({ p: 2, v: val });
+    send(getName(2), val, s2);
   }
   update();
 }
 
-/* UPDATE */
-function update(){
-  score1.innerText=s1;
-  score2.innerText=s2;
-
-  score1.classList.toggle("green",s1>=255);
-  score2.classList.toggle("green",s2>=255);
-
+/* UPDATE UI */
+function update() {
+  score1El.innerText = s1;
+  score2El.innerText = s2;
+  // ორივე გამწვანდება, თუ ორივემ გადააჭარბა 255-ს
+  score1El.classList.toggle("green", s1 >= WIN_SCORE);
+  score2El.classList.toggle("green", s2 >= WIN_SCORE);
   renderHistory();
 }
 
-/* HISTORY UI */
-function renderHistory(){
-  let h1 = history.filter(x=>x.p===1).slice(-10).reverse();
-  let h2 = history.filter(x=>x.p===2).slice(-10).reverse();
+/* HISTORY UI — ბოლო 10 ქულა */
+function renderHistory() {
+  const h1 = gameHistory.filter(x => x.p === 1).slice(-10).reverse();
+  const h2 = gameHistory.filter(x => x.p === 2).slice(-10).reverse();
 
-  hist1.innerHTML = h1.map(x=>`+${x.v}`).join("<br>");
-  hist2.innerHTML = h2.map(x=>`+${x.v}`).join("<br>");
+  hist1El.innerHTML = h1.length
+    ? h1.map(x => `<div>+${x.v}</div>`).join("")
+    : `<div class="history-empty">—</div>`;
+
+  hist2El.innerHTML = h2.length
+    ? h2.map(x => `<div>+${x.v}</div>`).join("")
+    : `<div class="history-empty">—</div>`;
 }
 
 /* UNDO */
-function undo(){
-  let last = history.pop();
-  if(!last) return;
-
-  if(last.p===1) s1-=last.v;
-  else s2-=last.v;
-
+function undo() {
+  const last = gameHistory.pop();
+  if (!last) return;
+  if (last.p === 1) s1 -= last.v;
+  else s2 -= last.v;
   update();
 }
 
-/* RESET */
-function reset(){
-  s1=0; s2=0; history=[];
+/* RESET — ახალი სესია */
+function reset() {
+  s1 = 0; s2 = 0;
+  gameHistory = [];
+  sessionId = newSessionId();
   update();
   closeModal();
+  showToast("ახალი თამაში დაიწყო", "ok");
 }
 
-/* MODAL FIX */
-function openModal(){
-  document.getElementById("modal").style.display="flex";
-}
-function closeModal(){
-  document.getElementById("modal").style.display="none";
+/* MODAL */
+function openModal()  { modalEl.classList.add("active"); }
+function closeModal() { modalEl.classList.remove("active"); }
+
+/* TOAST */
+function showToast(msg, type = "") {
+  toastEl.innerText = msg;
+  toastEl.className = "toast show " + type;
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => {
+    toastEl.className = "toast " + type;
+  }, 1800);
 }
 
-/* API */
-function send(player,points,total){
-  fetch(API_URL,{
-    method:"POST",
-    headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({player,points,total})
+/* GOOGLE SHEETS API
+   მნიშვნელოვანი: Content-Type არ ვაყენებთ —
+   ბრაუზერი მიჰყავს როგორც text/plain → CORS preflight არ ხდება →
+   Apps Script წარმატებით იღებს მოთხოვნას */
+function send(player, points, total) {
+  fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ player, points, total, session: sessionId })
+  })
+  .then(r => r.text())
+  .then(() => showToast("✓ შენახულია", "ok"))
+  .catch(err => {
+    console.error("Save failed:", err);
+    showToast("⚠ ვერ შეინახა", "error");
   });
 }
+
+/* საწყისი render */
+loadNames();
+update();
 </script>
 
 </body>

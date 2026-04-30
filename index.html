@@ -12,85 +12,65 @@ body{
   background:linear-gradient(135deg,#141e30,#243b55);
   color:white;
   overflow:hidden;
-  touch-action: manipulation;
-}
-
-/* START */
-.start{
-  position:fixed;
-  width:100%;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:20px;
-  background:#111;
-}
-
-.start input{
-  padding:15px;
-  font-size:18px;
-  border-radius:10px;
-  border:none;
-}
-
-.start button{
-  padding:15px 30px;
-  font-size:18px;
-  border-radius:15px;
-  border:none;
-  background:#00d2d3;
-  color:white;
 }
 
 /* GAME */
 .container{
-  display:none;
+  display:flex;
   height:100vh;
-  padding-bottom:100px; /* ადგილი ქვედა ღილაკებისთვის */
 }
 
+/* SIDE */
 .side{
   flex:1;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  padding:15px;
+  padding:10px;
 }
 
+/* PLAYER */
 .player{
   text-align:center;
-  font-size:20px;
+  font-size:18px;
 }
 
 .score{
-  font-size:70px;
+  font-size:60px;
   text-align:center;
 }
 
 .green{ color:#00ff9d; }
 
+/* HISTORY */
+.history{
+  height:120px;
+  overflow:hidden;
+  font-size:14px;
+  opacity:0.8;
+}
+
+.history div{
+  text-align:center;
+}
+
+/* BUTTONS */
 .buttons{
   display:grid;
   grid-template-columns:repeat(2,1fr);
-  gap:12px;
+  gap:10px;
 }
 
 .btn{
-  font-size:26px;
-  padding:18px;
+  font-size:24px;
+  padding:16px;
   border:none;
-  border-radius:15px;
+  border-radius:12px;
   color:white;
   cursor:pointer;
-  transition:0.15s;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.btn:active{
-  transform:scale(0.92);
-}
+.btn:active{ transform:scale(0.9); }
 
 /* COLORS */
 .c5{background:#ff6b6b;}
@@ -103,21 +83,18 @@ body{
 
 /* CONTROLS */
 .controls{
-  position:fixed;
-  bottom:15px;
-  left:0;
+  position:absolute;
+  bottom:10px;
   width:100%;
   display:flex;
   justify-content:center;
-  gap:15px;
-  z-index:10;
+  gap:10px;
 }
 
 .control-btn{
-  padding:12px 20px;
-  border-radius:12px;
+  padding:10px 15px;
   border:none;
-  font-size:16px;
+  border-radius:10px;
 }
 
 /* MODAL */
@@ -129,60 +106,55 @@ body{
   display:none;
   justify-content:center;
   align-items:center;
-  z-index:20;
 }
 
 .modal-box{
   background:#222;
-  padding:25px;
+  padding:20px;
   border-radius:15px;
-  text-align:center;
 }
 </style>
 </head>
 
 <body>
 
-<!-- START -->
-<div class="start" id="start">
-  <h1>დომინო</h1>
-  <input id="p1" placeholder="მოთამაშე 1">
-  <input id="p2" placeholder="მოთამაშე 2">
-  <button onclick="startGame()">დაწყება</button>
+<div class="container">
+
+<!-- LEFT -->
+<div class="side">
+  <div class="player">მოთამაშე 1</div>
+  <div id="score1" class="score">0</div>
+
+  <div id="hist1" class="history"></div>
+
+  <div class="buttons">
+    <button class="btn c5" onclick="add(1,5)">5</button>
+    <button class="btn c10" onclick="add(1,10)">10</button>
+    <button class="btn c15" onclick="add(1,15)">15</button>
+    <button class="btn c20" onclick="add(1,20)">20</button>
+    <button class="btn c25" onclick="add(1,25)">25</button>
+    <button class="btn c30" onclick="add(1,30)">30</button>
+    <button class="btn c35" onclick="add(1,35)">35</button>
+  </div>
 </div>
 
-<!-- GAME -->
-<div class="container" id="game" style="display:flex;">
+<!-- RIGHT -->
+<div class="side">
+  <div class="player">მოთამაშე 2</div>
+  <div id="score2" class="score">0</div>
 
-  <div class="side">
-    <div id="name1" class="player">მოთამაშე 1</div>
-    <div id="score1" class="score">0</div>
+  <div id="hist2" class="history"></div>
 
-    <div class="buttons">
-      <button class="btn c5" onclick="add(1,5)">5</button>
-      <button class="btn c10" onclick="add(1,10)">10</button>
-      <button class="btn c15" onclick="add(1,15)">15</button>
-      <button class="btn c20" onclick="add(1,20)">20</button>
-      <button class="btn c25" onclick="add(1,25)">25</button>
-      <button class="btn c30" onclick="add(1,30)">30</button>
-      <button class="btn c35" onclick="add(1,35)">35</button>
-    </div>
+  <div class="buttons">
+    <button class="btn c5" onclick="add(2,5)">5</button>
+    <button class="btn c10" onclick="add(2,10)">10</button>
+    <button class="btn c15" onclick="add(2,15)">15</button>
+    <button class="btn c20" onclick="add(2,20)">20</button>
+    <button class="btn c25" onclick="add(2,25)">25</button>
+    <button class="btn c30" onclick="add(2,30)">30</button>
+    <button class="btn c35" onclick="add(2,35)">35</button>
   </div>
-
-  <div class="side">
-    <div id="name2" class="player">მოთამაშე 2</div>
-    <div id="score2" class="score">0</div>
-
-    <div class="buttons">
-      <button class="btn c5" onclick="add(2,5)">5</button>
-      <button class="btn c10" onclick="add(2,10)">10</button>
-      <button class="btn c15" onclick="add(2,15)">15</button>
-      <button class="btn c20" onclick="add(2,20)">20</button>
-      <button class="btn c25" onclick="add(2,25)">25</button>
-      <button class="btn c30" onclick="add(2,30)">30</button>
-      <button class="btn c35" onclick="add(2,35)">35</button>
-    </div>
-  </div>
+</div>
 
 </div>
 
@@ -202,47 +174,48 @@ body{
 </div>
 
 <script>
-let s1=0,s2=0,history=[];
-let player1="მოთამაშე 1";
-let player2="მოთამაშე 2";
+let s1=0,s2=0;
+let history=[];
 
 const API_URL="https://script.google.com/macros/s/AKfycbysKmeBMMjCWYHMO4h5ZlzP6zeaIDkDgTvquXQ61XvcoYpZWUwpmQUIfHkVnOcC1td3pA/exec";
 
-function startGame(){
-  player1=p1.value || "მოთამაშე 1";
-  player2=p2.value || "მოთამაშე 2";
-
-  name1.innerText=player1;
-  name2.innerText=player2;
-
-  start.style.display="none";
-  game.style.display="flex";
-}
-
+/* ADD */
 function add(p,val){
-  if(p===1){ s1+=val; history.push({p:1,v:val}); send(player1,val,s1); }
-  else { s2+=val; history.push({p:2,v:val}); send(player2,val,s2); }
+  if(p===1){
+    s1+=val;
+    history.push({p:1,v:val});
+    send("Player1",val,s1);
+  } else {
+    s2+=val;
+    history.push({p:2,v:val});
+    send("Player2",val,s2);
+  }
   update();
 }
 
-function send(player,points,total){
-  fetch(API_URL,{
-    method:"POST",
-    headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({player,points,total})
-  });
-}
-
+/* UPDATE */
 function update(){
   score1.innerText=s1;
   score2.innerText=s2;
 
   score1.classList.toggle("green",s1>=255);
   score2.classList.toggle("green",s2>=255);
+
+  renderHistory();
 }
 
+/* HISTORY UI */
+function renderHistory(){
+  let h1 = history.filter(x=>x.p===1).slice(-10).reverse();
+  let h2 = history.filter(x=>x.p===2).slice(-10).reverse();
+
+  hist1.innerHTML = h1.map(x=>`+${x.v}`).join("<br>");
+  hist2.innerHTML = h2.map(x=>`+${x.v}`).join("<br>");
+}
+
+/* UNDO */
 function undo(){
-  let last=history.pop();
+  let last = history.pop();
   if(!last) return;
 
   if(last.p===1) s1-=last.v;
@@ -251,14 +224,29 @@ function undo(){
   update();
 }
 
+/* RESET */
 function reset(){
   s1=0; s2=0; history=[];
   update();
   closeModal();
 }
 
-function openModal(){ modal.style.display="flex"; }
-function closeModal(){ modal.style.display="none"; }
+/* MODAL FIX */
+function openModal(){
+  document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+/* API */
+function send(player,points,total){
+  fetch(API_URL,{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({player,points,total})
+  });
+}
 </script>
 
 </body>
